@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>피지컬 아케이드 랩 | 미니게임 & 에임 반응속도 테스트</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 헤더 -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <span class="brand-icon">⚡</span>
+                <h1>PHYSICAL ARCADE LAB</h1>
+                <span class="brand-tag">PRO GAMING</span>
+            </div>
+            <div class="header-actions">
+                <button id="btn-sound-toggle" class="btn-sound">🔊 사운드 ON</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 탭 네비게이션 -->
+    <nav class="nav-tabs-wrapper">
+        <div class="nav-tabs">
+            <button class="nav-tab-btn active" data-tab="qwer-aim">
+                <span>🎯</span> QWER 피지컬 에임
+            </button>
+            <button class="nav-tab-btn" data-tab="ladder">
+                <span>🪜</span> 사다리 타기
+            </button>
+            <button class="nav-tab-btn" data-tab="roulette">
+                <span>🎡</span> 행운의 돌림판
+            </button>
+            <button class="nav-tab-btn" data-tab="draw-lots">
+                <span>🎴</span> 제비뽑기
+            </button>
+            <button class="nav-tab-btn" data-tab="reflex">
+                <span>⚡</span> 신호 반응속도
+            </button>
+        </div>
+    </nav>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+
+        <!-- ==========================================
+             1. QWER 피지컬 에임 섹션 (메인 피지컬 테스트)
+             ========================================== -->
+        <section id="section-qwer-aim" class="game-section active">
+            <div class="section-header">
+                <h2>🎯 QWER 피지컬 에임 & 서칭 반응속도</h2>
+                <p>화면에 등장하는 표적으로 마우스를 신속히 이동하고, 지정된 키(Q, W, E, R)를 정확하게 타격하세요!</p>
+            </div>
+
+            <div class="qwer-layout">
+                <!-- HUD 스탯 바 -->
+                <div class="qwer-hud">
+                    <div class="hud-card">
+                        <div class="hud-label">SCORE</div>
+                        <div id="qwer-hud-score" class="hud-val score">0</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-label">COMBO</div>
+                        <div id="qwer-hud-combo" class="hud-val combo">0 COMBO</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-label">TIME</div>
+                        <div id="qwer-hud-time" class="hud-val time">30s</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-label">ACCURACY</div>
+                        <div id="qwer-hud-acc" class="hud-val acc">100%</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-label">AVG REACTION</div>
+                        <div id="qwer-hud-avg" class="hud-val avg">0ms</div>
+                    </div>
+                    <div class="hud-card" id="qwer-hud-lives" style="display:none;">
+                        <div class="hud-label">LIVES</div>
+                        <div class="hud-val" style="color:#ff2a5f;">❤️❤️❤️</div>
+                    </div>
+                </div>
+
+                <!-- 캔버스 아레나 -->
+                <div class="qwer-arena-wrapper">
+                    <canvas id="qwer-canvas"></canvas>
+                </div>
+
+                <!-- 조작 가이드 바 -->
+                <div class="guide-bar">
+                    <div>
+                        <strong>🕹️ 조작법:</strong> 마우스 커서를 표적 위에 올린 후, 표적에 표시된 <strong>Q / W / E / R</strong> 키를 누르세요.
+                    </div>
+                    <div class="key-badges">
+                        <span class="key-badge q">Q</span>
+                        <span class="key-badge w">W</span>
+                        <span class="key-badge e">E</span>
+                        <span class="key-badge r">R</span>
+                    </div>
+                </div>
+
+                <!-- 컨트롤 패널 -->
+                <div class="qwer-controls">
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="select-qwer-mode">모드:</label>
+                            <select id="select-qwer-mode" class="cyber-select">
+                                <option value="time30">30초 스피드 챌린지</option>
+                                <option value="time60">60초 집중력 테스트</option>
+                                <option value="survival">서바이벌 (생명 3개)</option>
+                            </select>
+                        </div>
+                        <div class="control-item">
+                            <label for="select-qwer-diff">난이도:</label>
+                            <select id="select-qwer-diff" class="cyber-select">
+                                <option value="easy">이지 (큰 타깃, 여유로움)</option>
+                                <option value="normal" selected>노말 (표준 게이머)</option>
+                                <option value="hard">하드 (작은 타깃, 고속)</option>
+                                <option value="pro">프로 (극소 타깃, 챌린저급)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="btn-qwer-start" class="btn-cyber-primary">🚀 게임 시작 (Start)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. 사다리 타기 섹션
+             ========================================== -->
+        <section id="section-ladder" class="game-section">
+            <div class="section-header">
+                <h2>🪜 사다리 타기</h2>
+                <p>참가자 이름과 벌칙/보상을 입력하고 신나는 사다리 타기를 즐겨보세요!</p>
+            </div>
+
+            <div class="card-box ladder-container">
+                <div class="ladder-top-bar">
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="ladder-player-count">참가자 수:</label>
+                            <select id="ladder-player-count" class="cyber-select">
+                                <option value="2">2명</option>
+                                <option value="3">3명</option>
+                                <option value="4" selected>4명</option>
+                                <option value="5">5명</option>
+                                <option value="6">6명</option>
+                                <option value="7">7명</option>
+                                <option value="8">8명</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <button id="btn-ladder-shuffle" class="btn-cyber-secondary">🎲 사다리 다시 섞기</button>
+                        <button id="btn-ladder-start-all" class="btn-cyber-primary">🚀 전체 시작</button>
+                    </div>
+                </div>
+
+                <!-- 상단 참가자 이름 슬롯 -->
+                <div id="ladder-top-inputs" class="ladder-slots-row"></div>
+
+                <!-- 사다리 캔버스 -->
+                <div class="ladder-canvas-box">
+                    <canvas id="ladder-canvas"></canvas>
+                </div>
+
+                <!-- 하단 결과 슬롯 -->
+                <div id="ladder-bottom-inputs" class="ladder-slots-row"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. 행운의 돌림판 섹션
+             ========================================== -->
+        <section id="section-roulette" class="game-section">
+            <div class="section-header">
+                <h2>🎡 행운의 돌림판 (룰렛)</h2>
+                <p>원하는 항목을 자유롭게 넣고 버튼을 눌러 공정하고 스릴 있게 결정하세요!</p>
+            </div>
+
+            <div class="card-box">
+                <div class="roulette-grid">
+                    <!-- 좌측 룰렛 스테이지 -->
+                    <div class="roulette-stage">
+                        <div class="roulette-canvas-wrapper">
+                            <canvas id="roulette-canvas"></canvas>
+                        </div>
+                        <button id="btn-roulette-spin" class="btn-spin-wheel">SPIN !</button>
+                    </div>
+
+                    <!-- 우측 항목 편집 & 히스토리 -->
+                    <div class="roulette-sidebar">
+                        <div class="control-item">
+                            <label for="select-roulette-preset">추천 프리셋:</label>
+                            <select id="select-roulette-preset" class="cyber-select" style="width:100%;">
+                                <option value="lunch">점심 / 야식 메뉴 🍕</option>
+                                <option value="penalty">재미있는 벌칙 💀</option>
+                                <option value="coffee">커피 쏘기 내기 ☕</option>
+                                <option value="lol">롤 라인 배정 🛡️</option>
+                            </select>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                            <strong style="font-size:14px;">항목 목록</strong>
+                            <button id="btn-add-roulette-item" class="btn-cyber-secondary" style="padding:4px 10px; font-size:12px;">+ 항목 추가</button>
+                        </div>
+
+                        <div id="roulette-input-list" style="max-height:220px; overflow-y:auto; padding-right:4px;"></div>
+
+                        <div style="margin-top:12px;">
+                            <strong style="font-size:13px; color:var(--text-muted);">최근 당첨 기록</strong>
+                            <ul id="roulette-history" class="roulette-history-list"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. 제비뽑기 섹션
+             ========================================== -->
+        <section id="section-draw-lots" class="game-section">
+            <div class="section-header">
+                <h2>🎴 제비뽑기 (Fortune Draw)</h2>
+                <p>카드를 한 장씩 터치해 뒤집어보세요. 당첨과 꽝의 주인공은 누구?</p>
+            </div>
+
+            <div class="card-box">
+                <div class="draw-lots-top">
+                    <div class="control-group">
+                        <div class="control-item">
+                            <label for="select-draw-total">총 인원:</label>
+                            <select id="select-draw-total" class="cyber-select">
+                                <option value="3">3명</option>
+                                <option value="4">4명</option>
+                                <option value="5">5명</option>
+                                <option value="6" selected>6명</option>
+                                <option value="8">8명</option>
+                                <option value="10">10명</option>
+                                <option value="12">12명</option>
+                            </select>
+                        </div>
+                        <div class="control-item">
+                            <label for="select-draw-win">당첨자 수:</label>
+                            <select id="select-draw-win" class="cyber-select">
+                                <option value="1" selected>1명 당첨</option>
+                                <option value="2">2명 당첨</option>
+                                <option value="3">3명 당첨</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <button id="btn-draw-reset" class="btn-cyber-secondary">🔄 새로 섞기</button>
+                        <button id="btn-draw-reveal-all" class="btn-cyber-primary">✨ 전체 열기</button>
+                    </div>
+                </div>
+
+                <div id="draw-lots-container"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. 신호 반응속도 테스트 섹션
+             ========================================== -->
+        <section id="section-reflex" class="game-section">
+            <div class="section-header">
+                <h2>⚡ 신호 반응속도 테스트</h2>
+                <p>초록색 화면으로 변하는 순간 즉각 클릭하여 당신의 순수 반응속도(ms)를 측정하세요.</p>
+            </div>
+
+            <div class="card-box" style="padding:10px;">
+                <div id="reflex-container" class="reflex-screen bg-waiting"></div>
+            </div>
+
+            <div style="text-align:center; margin-top:16px;">
+                <button id="btn-reflex-restart" class="btn-cyber-secondary">처음부터 다시 측정</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="app-footer">
+        <p>© 2026 PHYSICAL ARCADE LAB • 최고의 피지컬 게이머를 위한 미니게임 플랫폼</p>
+    </footer>
+
+    <!-- ==========================================
+         결과 모달 (QWER 에임 게임용)
+         ========================================== -->
+    <div id="qwer-result-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div id="res-tier-badge" class="tier-badge-large">👑</div>
+            <h3 id="res-tier-name" class="tier-title">챌린저 (Challenger)</h3>
+            <p id="res-tier-desc" class="tier-desc">초인적인 동체시력과 반응속도!</p>
+
+            <div id="res-high-record" class="high-record-badge"></div>
+
+            <div class="result-stat-grid">
+                <div class="stat-item">
+                    <div class="stat-label">최종 점수</div>
+                    <div id="res-final-score" class="stat-value" style="color:var(--neon-yellow);">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">명중률 (Accuracy)</div>
+                    <div id="res-accuracy" class="stat-value" style="color:var(--neon-green);">0%</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">평균 반응속도</div>
+                    <div id="res-avg-time" class="stat-value" style="color:var(--neon-blue);">0ms</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">최대 콤보</div>
+                    <div id="res-max-combo" class="stat-value" style="color:#ff2a5f;">0연속</div>
+                </div>
+                <div class="stat-item" style="grid-column: span 2;">
+                    <div class="stat-label">처리한 표적 수</div>
+                    <div id="res-hits" class="stat-value">0회</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="btn-qwer-close-modal" class="btn-cyber-secondary">닫기</button>
+                <button id="btn-qwer-restart" class="btn-cyber-primary">다시 도전하기 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 룰렛 당첨 팝업 모달 -->
+    <div id="roulette-winner-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div style="font-size:56px; margin-bottom:12px;">🎉</div>
+            <h3 style="font-size:24px; font-weight:800; margin-bottom:6px;">당첨을 축하합니다!</h3>
+            <div id="roulette-winner-text" style="font-size:32px; font-weight:900; color:var(--neon-yellow); margin:20px 0; text-shadow:0 0 15px rgba(255,215,0,0.5);">
+                치킨 🍗
+            </div>
+            <div class="modal-actions">
+                <button id="btn-close-roulette-modal" class="btn-cyber-primary">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크립트 파일 로드 -->
+    <script src="js/sound.js"></script>
+    <script src="js/qwer-aim.js"></script>
+    <script src="js/ladder.js"></script>
+    <script src="js/roulette.js"></script>
+    <script src="js/draw.js"></script>
+    <script src="js/reflex.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
