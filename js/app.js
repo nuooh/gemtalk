@@ -1,5 +1,11 @@
 // 전체 사이트 내비게이션 및 컨트롤러
 document.addEventListener('DOMContentLoaded', () => {
+    function track(eventName, params = {}) {
+        if (typeof window.trackEvent === 'function') {
+            window.trackEvent(eventName, params);
+        }
+    }
+
     // 1. 사운드 시스템 초기화 및 토글
     const soundToggleBtn = document.getElementById('btn-sound-toggle');
     if (soundToggleBtn) {
@@ -41,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             switchTab(btn.dataset.tab);
+            track('select_game', { game_name: btn.dataset.tab });
             if (window.soundFX) window.soundFX.playStep();
         });
     });
@@ -64,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnQwerStart.addEventListener('click', () => {
             const mode = selectQwerMode ? selectQwerMode.value : 'time30';
             const diff = selectQwerDiff ? selectQwerDiff.value : 'normal';
+            track('game_start', { game_name: 'qwer-aim', mode, difficulty: diff });
             window.qwerAimGame.start(mode, diff);
         });
     }
@@ -73,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modalQwerResult.classList.remove('active');
             const mode = selectQwerMode ? selectQwerMode.value : 'time30';
             const diff = selectQwerDiff ? selectQwerDiff.value : 'normal';
+            track('game_start', { game_name: 'qwer-aim', mode, difficulty: diff, restart: true });
             window.qwerAimGame.start(mode, diff);
         });
     }
@@ -170,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnLadderStartAll) {
         btnLadderStartAll.addEventListener('click', () => {
             document.querySelectorAll('.ladder-winner-highlight').forEach(el => el.classList.remove('ladder-winner-highlight'));
+            track('game_start', { game_name: 'ladder', player_count: window.ladderGame.playerCount });
             window.ladderGame.startAll();
         });
     }
@@ -255,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnRouletteSpin) {
         btnRouletteSpin.addEventListener('click', () => {
+            track('game_start', { game_name: 'roulette', item_count: window.rouletteGame.items.length });
             window.rouletteGame.spin();
         });
     }
